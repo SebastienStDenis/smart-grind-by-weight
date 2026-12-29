@@ -44,9 +44,8 @@ BluetoothManager::BluetoothManager()
     , sysinfo_sessions_characteristic(nullptr)
     , sysinfo_diagnostics_characteristic(nullptr)
     , device_connected(false)
-    , ble_enabled(false), always_on(false), debug_stream_active(false)
+    , ble_enabled(false), debug_stream_active(false)
     , enable_time(0)
-    , timeout_ms(BLE_AUTO_DISABLE_TIMEOUT_MS)
     , last_disconnect_time(0)
     , data_export_in_progress(false)
     , data_status(BLE_DATA_IDLE)
@@ -73,10 +72,6 @@ BluetoothManager::~BluetoothManager() {
 
 void BluetoothManager::init(Preferences* prefs) {
     log("Bluetooth: Manager initialized (enable via Developer Mode)\n");
-    Preferences ble_prefs;
-    ble_prefs.begin("bluetooth", true);
-    always_on = ble_prefs.getBool("always_on", false);
-    ble_prefs.end();
     ota_handler.init(prefs);
     // Create UI status queue to marshal UI updates to UI task
     if (!ui_status_queue) {
@@ -116,15 +111,10 @@ bool BluetoothManager::dequeue_ui_status(char* out, size_t out_len) {
     return false;
 }
 
-void BluetoothManager::enable(unsigned long timeout_ms) {
+void BluetoothManager::enable() {
     if (ble_enabled) return;
     
-    // Use default timeout if none specified
-    if (timeout_ms == 0) {
-        timeout_ms = BLE_AUTO_DISABLE_TIMEOUT_MS;
-    }
-    this->timeout_ms = timeout_ms;
-    unsigned long timeout_minutes = timeout_ms / 60000;
+    unsigned long timeout_minutes = BLE_AUTO_DISABLE_TIMEOUT_MS / 60000;
     log("Bluetooth: Enabling BLE with reduced power settings (%lum timeout)\n", timeout_minutes);
     
     // Enable reduced power mode for BLE
@@ -302,15 +292,6 @@ void BluetoothManager::enable(unsigned long timeout_ms) {
     log("Bluetooth: Ready - device is advertising (%lum timeout)\n", timeout_minutes);
 }
 
-void BluetoothManager::enable_during_bootup() {
-    Preferences prefs;
-    prefs.begin("bluetooth", true);
-    if (prefs.getBool("startup", true)) {
-        enable(BLE_BOOTUP_AUTO_DISABLE_TIMEOUT_MS);
-    }
-    prefs.end();
-}
-
 void BluetoothManager::disable() {
     if (!ble_enabled) return;
     
@@ -362,18 +343,15 @@ void BluetoothManager::disable() {
 void BluetoothManager::handle() {
     if (!ble_enabled) return;
     
-    // Only check timeout when no client is connected and always-on is off
-    if (!device_connected && !always_on) {
+    // Only check timeout when no client is connected
+    if (!device_connected) {
         unsigned long disconnected_elapsed = millis() - last_disconnect_time;
         
-        if (disconnected_elapsed > timeout_ms) {
-            log("Bluetooth: Timeout reached (%lu minutes disconnected), disabling BLE\n", timeout_ms / 60000);
+        if (disconnected_elapsed > BLE_AUTO_DISABLE_TIMEOUT_MS) {
+            log("Bluetooth: Timeout reached (%lu minutes disconnected), disabling BLE\n", disconnected_elapsed / 60000);
             disable();
             return;
         }
-    } else {
-        // While connected, constantly reset timeout to default for UI display
-        timeout_ms = BLE_AUTO_DISABLE_TIMEOUT_MS;
     }
     
     request_link_params();
@@ -426,27 +404,14 @@ unsigned long BluetoothManager::get_remaining_time_ms() const {
     return (total_estimated > elapsed) ? (total_estimated - elapsed) : 0;
 }
 
-void BluetoothManager::set_always_on(bool enabled) {
-    always_on = enabled;
-    if (!enabled) {
-        // Restart the countdown from now so a long always-on stretch
-        // doesn't trip the timeout immediately
-        last_disconnect_time = millis();
-    }
-}
-
 unsigned long BluetoothManager::get_bluetooth_timeout_remaining_ms() const {
     if (!ble_enabled) return 0;
     
-    if (device_connected) {
-        // When connected, use the full timeout from connection time
-        unsigned long elapsed = millis() - enable_time;
-        return (elapsed < timeout_ms) ? (timeout_ms - elapsed) : 0;
-    } else {
-        // When disconnected, use time since last disconnect
-        unsigned long disconnected_elapsed = millis() - last_disconnect_time;
-        return (disconnected_elapsed < timeout_ms) ? (timeout_ms - disconnected_elapsed) : 0;
-    }
+    // The countdown only runs while no client is connected
+    if (device_connected) return BLE_AUTO_DISABLE_TIMEOUT_MS;
+
+    unsigned long disconnected_elapsed = millis() - last_disconnect_time;
+    return (disconnected_elapsed < BLE_AUTO_DISABLE_TIMEOUT_MS) ? (BLE_AUTO_DISABLE_TIMEOUT_MS - disconnected_elapsed) : 0;
 }
 
 

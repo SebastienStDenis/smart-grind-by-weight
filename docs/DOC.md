@@ -400,11 +400,9 @@ Main Screen (swipe left/right between mode panes)
     |
     +-- Settings
     |   +-- Bluetooth
-    |   |   |-- Bluetooth toggle (30m timer)
-    |   |   |-- Bluetooth startup toggle (configurable auto-enable)
-    |   |   |-- Always on toggle (disables the auto-disable timeout)
+    |   |   |-- Bluetooth toggle (10m timer)
     |   |   |-- Connection status display
-    |   |   \-- Auto-disable timer display (hidden when Always on)
+    |   |   \-- Auto-disable timer display
     |   |
     |   +-- Display
     |   |   |-- Normal brightness slider
@@ -470,7 +468,7 @@ Both automation settings rely on the same smoothed weight deltas used for flow d
 
 ## 🔵 Bluetooth Connectivity
 
-Bluetooth can be configured in **Menu → Bluetooth** with optional auto-startup (5-minute timer) or manual control (30-minute timer when manually enabled). The blue Bluetooth symbol in the top-right corner indicates when active. Bluetooth enables wireless firmware updates via BLE OTA, grind data export and analytics, and device management. Grind session logging is configurable in **Menu → Data → Logging** (disabled by default to prevent flash wear) and must be enabled before grinding to save session data for later analysis.
+Bluetooth turns on at every boot and can be switched on or off in **Menu → Bluetooth**. Either way it turns itself off after 10 minutes with no device connected; the countdown restarts when a device disconnects. The blue Bluetooth symbol in the top-right corner indicates when active. Bluetooth enables wireless firmware updates via BLE OTA, grind data export and analytics, and device management. Grind session logging is configurable in **Menu → Data → Logging** (disabled by default to prevent flash wear) and must be enabled before grinding to save session data for later analysis.
 
 ---
 
