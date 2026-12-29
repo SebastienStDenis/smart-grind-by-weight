@@ -89,10 +89,8 @@ private:
     // Connection state
     bool device_connected;
     bool ble_enabled;
-    bool always_on;
     bool debug_stream_active;
     unsigned long enable_time;
-    unsigned long timeout_ms;
     unsigned long last_disconnect_time;
     
     // Component handlers
@@ -164,15 +162,10 @@ public:
     void init(Preferences* prefs);
     
     /**
-     * Enable BLE and start advertising
-     * @param timeout_ms Optional timeout in milliseconds (defaults to BLE_AUTO_DISABLE_TIMEOUT_MS)
+     * Enable BLE and start advertising; auto-disables after
+     * BLE_AUTO_DISABLE_TIMEOUT_MS without a connected client
      */
-    void enable(unsigned long timeout_ms = 0);
-    
-    /**
-     * Enable BLE during bootup with shorter timeout
-     */
-    void enable_during_bootup();
+    void enable();
     
     /**
      * Disable BLE and cleanup
@@ -213,12 +206,6 @@ public:
      * General Bluetooth timeout information
      */
     unsigned long get_bluetooth_timeout_remaining_ms() const;
-
-    /**
-     * Always-on mode: suspends the auto-disable timeout entirely
-     */
-    void set_always_on(bool enabled);
-    bool is_always_on() const { return always_on; }
     
     /**
      * Data export methods

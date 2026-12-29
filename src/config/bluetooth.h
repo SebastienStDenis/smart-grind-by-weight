@@ -70,8 +70,7 @@
 //------------------------------------------------------------------------------
 // BLE TIMEOUT SETTINGS
 //------------------------------------------------------------------------------
-#define BLE_AUTO_DISABLE_TIMEOUT_MS (30 * 60 * 1000)                          // Auto-disable BLE after inactivity
-#define BLE_BOOTUP_AUTO_DISABLE_TIMEOUT_MS (5 * 60 * 1000)                    // Auto-disable BLE after bootup period
+#define BLE_AUTO_DISABLE_TIMEOUT_MS (10 * 60 * 1000)                          // Auto-disable BLE after inactivity
 
 
 //------------------------------------------------------------------------------

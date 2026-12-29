@@ -37,10 +37,8 @@ BluetoothManager::BluetoothManager()
       sysinfo_diagnostics_characteristic(nullptr),
       device_connected(false),
       ble_enabled(false),
-      always_on(false),
       debug_stream_active(false),
       enable_time(0),
-      timeout_ms(0),
       last_disconnect_time(0),
       data_export_in_progress(false),
       data_status(BLE_DATA_IDLE),
@@ -68,8 +66,7 @@ void BluetoothManager::init(Preferences* prefs) {
     LOG_BLE("[SIM] Bluetooth disabled - no radio on the host\n");
 }
 
-void BluetoothManager::enable(unsigned long timeout) { (void)timeout; }
-void BluetoothManager::enable_during_bootup() {}
+void BluetoothManager::enable() {}
 void BluetoothManager::disable() {}
 void BluetoothManager::handle() {}
 void BluetoothManager::start_advertising() {}
@@ -77,8 +74,6 @@ void BluetoothManager::stop_advertising() {}
 
 unsigned long BluetoothManager::get_remaining_time_ms() const { return 0; }
 unsigned long BluetoothManager::get_bluetooth_timeout_remaining_ms() const { return 0; }
-
-void BluetoothManager::set_always_on(bool enabled) { always_on = enabled; }
 
 void BluetoothManager::start_data_export() {}
 void BluetoothManager::stop_data_export() {}
